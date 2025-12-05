@@ -23,8 +23,19 @@ const pool = mysql.createPool({
     waitForConnections: true
 });
 //routes
-app.get('/', (req, res) => {
-   res.render('home.ejs')
+app.get('/', async(req, res) => {
+   let sql = `SELECT COUNT(1) total
+              FROM fe_comics`;
+   const [totalRecords] = await pool.query(sql);
+   let randomRecord = Math.floor(Math. random() * (totalRecords[0].total - 1)) 
+   sql = `SELECT *
+          FROM fe_comics
+          NATURAL JOIN fe_comic_sites
+          LIMIT ?, 1`
+    const [randomComic] = await pool.query(sql, [randomRecord]);
+    console.log({randomComic});
+   res.render('home.ejs', {randomComic});
+   
 });
 app.get("/dbTest", async(req, res) => {
    try {
